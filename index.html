@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Food Delivery Optimization System</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <nav class="nav">
+      <a class="brand" href="#home" aria-label="Smart Food Delivery Optimization System home">
+        <span class="brand-mark">S</span>
+        <span>Smart Food Delivery</span>
+      </a>
+      <div class="nav-links" aria-label="Page sections">
+        <a href="#home">Home</a>
+        <a href="#input">Input</a>
+        <a href="#visualization">Visualization</a>
+        <a href="#results">Results</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero section" id="home">
+      <div class="hero-copy">
+        <p class="eyebrow">Algorithm simulator</p>
+        <h1>Smart Food Delivery Optimization System</h1>
+        <p>
+          Build a city graph, choose a restaurant and customer destination, then compare
+          Dijkstra's optimal route against a greedy nearest-neighbor delivery simulation.
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#input">Start Simulation</a>
+          <button class="button ghost" id="heroSampleBtn" type="button">Use Sample Data</button>
+        </div>
+      </div>
+      <div class="hero-map" aria-label="Map-like delivery route preview">
+        <div class="map-grid">
+          <span class="pin restaurant" style="--x:18%;--y:24%">R</span>
+          <span class="pin hub" style="--x:44%;--y:38%">B</span>
+          <span class="pin hub" style="--x:68%;--y:26%">C</span>
+          <span class="pin customer" style="--x:78%;--y:70%">D</span>
+          <span class="route-line one"></span>
+          <span class="route-line two"></span>
+          <span class="route-line three"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="input">
+      <div class="section-heading">
+        <p class="eyebrow">Input page</p>
+        <h2>Build the delivery network</h2>
+      </div>
+
+      <div class="workbench">
+        <form class="input-panel" id="graphForm">
+          <div class="field-row">
+            <label for="nodeCount">Number of locations</label>
+            <div class="inline-control">
+              <input id="nodeCount" name="nodeCount" type="number" min="2" max="10" value="5">
+              <button class="button small" id="generateBtn" type="button">Generate</button>
+            </div>
+          </div>
+
+          <div class="field-grid">
+            <label>
+              Restaurant location
+              <select id="startNode" name="startNode"></select>
+            </label>
+            <label>
+              Delivery destination
+              <select id="endNode" name="endNode"></select>
+            </label>
+          </div>
+
+          <div class="matrix-header">
+            <div>
+              <h3>Distances between locations</h3>
+              <p>Enter positive distances. Leave blank when no direct road exists.</p>
+            </div>
+            <button class="button small ghost" id="sampleBtn" type="button">Auto-fill Sample</button>
+          </div>
+
+          <div class="matrix-wrap" id="matrixWrap" aria-live="polite"></div>
+
+          <div class="form-actions">
+            <button class="button primary" type="submit">Run Algorithms</button>
+            <button class="button ghost" id="resetBtn" type="button">Reset</button>
+          </div>
+          <p class="form-note" id="formNote" role="status"></p>
+        </form>
+
+        <aside class="guide-panel" aria-label="Algorithm guide">
+          <h3>What is compared?</h3>
+          <div class="guide-item">
+            <span class="dot optimal"></span>
+            <div>
+              <strong>Dijkstra's Algorithm</strong>
+              <p>Checks all useful alternatives and returns the shortest route from restaurant to customer.</p>
+            </div>
+          </div>
+          <div class="guide-item">
+            <span class="dot greedy"></span>
+            <div>
+              <strong>Greedy Algorithm</strong>
+              <p>Moves to the nearest unvisited connected location at each step until it reaches the customer.</p>
+            </div>
+          </div>
+          <div class="metric-strip">
+            <span>Estimated speed</span>
+            <strong id="networkSize">5 nodes</strong>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section visualization-section" id="visualization">
+      <div class="section-heading">
+        <p class="eyebrow">Visualization page</p>
+        <h2>Delivery graph</h2>
+      </div>
+      <div class="visual-shell">
+        <div class="legend">
+          <span><i class="legend-node restaurant"></i> Restaurant</span>
+          <span><i class="legend-node customer"></i> Customer</span>
+          <span><i class="legend-line optimal"></i> Dijkstra</span>
+          <span><i class="legend-line greedy"></i> Greedy</span>
+        </div>
+        <svg id="graphSvg" viewBox="0 0 900 520" role="img" aria-label="Graph visualization"></svg>
+        <div class="animation-controls">
+          <button class="button small" id="animateDijkstraBtn" type="button" disabled>Animate Dijkstra</button>
+          <button class="button small" id="animateGreedyBtn" type="button" disabled>Animate Greedy</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="results">
+      <div class="section-heading">
+        <p class="eyebrow">Result page</p>
+        <h2>Route comparison</h2>
+      </div>
+
+      <div class="result-grid">
+        <article class="result-card optimal-card">
+          <h3>Dijkstra's Algorithm</h3>
+          <p class="result-value" id="dijkstraDistance">--</p>
+          <p class="path-text" id="dijkstraPath">Run the simulation to view the optimal path.</p>
+          <ol class="steps-list" id="dijkstraSteps"></ol>
+        </article>
+
+        <article class="result-card greedy-card">
+          <h3>Greedy Algorithm</h3>
+          <p class="result-value" id="greedyDistance">--</p>
+          <p class="path-text" id="greedyPath">Run the simulation to view the greedy path.</p>
+          <ol class="steps-list" id="greedySteps"></ol>
+        </article>
+      </div>
+
+      <div class="comparison-panel">
+        <h3>Comparison section</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Dijkstra</th>
+                <th>Greedy</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonBody">
+              <tr>
+                <td>Accuracy</td>
+                <td>Optimal when all distances are non-negative</td>
+                <td>Fast local choice, not always optimal</td>
+              </tr>
+              <tr>
+                <td>Time taken</td>
+                <td>--</td>
+                <td>--</td>
+              </tr>
+              <tr>
+                <td>Path efficiency</td>
+                <td>--</td>
+                <td>--</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="insight" id="comparisonInsight">Sample data is ready if you want to see the algorithms in action instantly.</p>
+      </div>
+
+      <div class="team-panel">
+        <p class="eyebrow">Project team</p>
+        <h3>Group Members</h3>
+        <div class="team-grid" aria-label="Project group members and USNs">
+          <div class="team-member">
+            <strong>Saniya P</strong>
+            <span>USN: 1MV25IC405</span>
+          </div>
+          <div class="team-member">
+            <strong>Jahnvi</strong>
+            <span>USN: 1MV25IC403</span>
+          </div>
+          <div class="team-member">
+            <strong>Dhanya</strong>
+            <span>USN: 1MV25IC401</span>
+          </div>
+          <div class="team-member">
+            <strong>Karthik K.N</strong>
+            <span>USN: 1MV25IC404</span>
+          </div>
+          <div class="team-member">
+            <strong>Hemanth</strong>
+            <span>USN: 1MV25IC402</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
